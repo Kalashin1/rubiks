@@ -77,6 +77,34 @@ button.main:hover{filter:brightness(1.08);background:var(--accent)}
 @media (max-width:480px){h1{font-size:1.15rem}.moves button{min-width:34px;padding:7px 5px}}
 .ic{display:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #more{display:none}
+#palette[aria-expanded="true"],#gear[aria-expanded="true"]{background:var(--line)}
+#settings{display:none;flex-direction:column;gap:10px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);width:100%;max-width:440px;box-sizing:border-box;max-height:46vh;overflow:auto}
+#settings.show{display:flex}
+.grp{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:.85rem}
+.grp>span:first-child{color:var(--muted);flex:none;min-width:64px}
+.seg{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.seg button{padding:6px 10px;font-size:.82rem;min-width:0}
+.seg button[aria-checked="true"]{background:var(--accent);color:var(--accent-fg);border-color:transparent}
+.sld{display:flex;align-items:center;gap:8px;flex:1}
+.sld input{flex:1;min-width:0;accent-color:var(--accent)}
+.sld output{min-width:3.4ch;text-align:right;font-variant-numeric:tabular-nums}
+#editor{flex-basis:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding-top:8px;margin-top:2px;border-top:1px solid var(--line);font-size:.78rem;color:var(--muted)}
+#editor label{display:flex;flex-direction:column;align-items:center;gap:4px}
+#editor input{width:36px;height:30px;padding:0;border:1px solid var(--line);border-radius:7px;background:none;cursor:pointer}
+#themes #editor button{flex:1 0 100%;flex-direction:row;padding:8px 10px;color:var(--fg)}
+:root[data-mode="light"]{color-scheme:light;--bg1:#eef1f8;--bg2:#d3daea;--fg:#1b2133;--muted:#5d6785;--panel:rgba(255,255,255,.7);--line:rgba(27,33,51,.16);--accent:#2457d6;--accent-fg:#fff}
+:root[data-mode="dark"],body[data-scene="stars"],body[data-scene="desk"]{color-scheme:dark;--bg1:#1d2338;--bg2:#0a0c14;--fg:#e9ecf6;--muted:#a3acca;--panel:rgba(24,29,48,.76);--line:rgba(233,236,246,.17);--accent:#7aa2ff;--accent-fg:#0a0c14}
+body[data-scene="solid"]{background:var(--bg1)}
+body[data-scene="stars"]{background:radial-gradient(1.2px 1.2px at 12% 18%,#fff 60%,transparent 62%),radial-gradient(1px 1px at 78% 12%,#dfe8ff 60%,transparent 62%),radial-gradient(1.4px 1.4px at 33% 72%,#fff 60%,transparent 62%),radial-gradient(1px 1px at 88% 64%,#fff 60%,transparent 62%),radial-gradient(1px 1px at 55% 40%,#cfd9ff 60%,transparent 62%),radial-gradient(1.2px 1.2px at 6% 82%,#fff 60%,transparent 62%),radial-gradient(1px 1px at 64% 88%,#fff 60%,transparent 62%),radial-gradient(1px 1px at 45% 8%,#fff 60%,transparent 62%),radial-gradient(1.3px 1.3px at 93% 36%,#fff 60%,transparent 62%),radial-gradient(1px 1px at 22% 50%,#fff 60%,transparent 62%),radial-gradient(90% 70% at 70% 20%,#1a1f4a,transparent 70%),radial-gradient(80% 60% at 20% 90%,#2a1340,transparent 70%),#04050d}
+body[data-scene="desk"]{background:radial-gradient(70% 55% at 50% 45%,rgba(255,226,170,.28),transparent 70%),repeating-linear-gradient(90deg,transparent 0 139px,rgba(0,0,0,.28) 139px 141px),repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 2px,rgba(0,0,0,.03) 2px 4px),linear-gradient(180deg,#7a5232,#4e2f1b)}
+@media (max-width:760px){#settings{order:-4}}
+#themes{display:none;flex-wrap:wrap;justify-content:center;gap:6px;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);max-width:100%;box-sizing:border-box}
+#themes.show{display:flex}
+#themes button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 10px;font-size:.8rem;min-width:84px}
+#themes button[aria-checked="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.sw{display:flex;gap:2px}
+.sw i{width:9px;height:11px;border-radius:3px;display:block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+@media (max-width:760px){#themes{order:-3;width:100%;max-width:420px}#themes button{flex:1;min-width:0;padding:8px 4px}}
 @media (max-width:760px){
   header{padding:12px 14px}
   .more-hint{display:none}
@@ -110,6 +138,8 @@ button.main:hover{filter:brightness(1.08);background:var(--accent)}
   <div class="stat"><b id="timer">0:00.00</b><span id="count">0</span> moves<div id="status"></div><div id="stats"></div></div>
 </header>
 <footer>
+  <div id="settings" role="group" aria-label="Settings"></div>
+  <div id="themes" role="radiogroup" aria-label="Cube colors"></div>
   <section id="history" aria-label="Move history">
     <div class="hh"><b>History</b><span class="legend">Newest first. U up, D down, L left, R right, F front, B back; ′ is counterclockwise. M, E and S are the middle slices.</span></div>
     <ol id="hlist" aria-live="polite"></ol>
@@ -121,6 +151,8 @@ button.main:hover{filter:brightness(1.08);background:var(--accent)}
     <button id="hint" title="Show the next solving move" aria-label="Hint"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg><span class="lbl">Hint</span></button>
     <button id="solve" title="Solve" aria-label="Solve"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.6 3.6-1.3-1.3a1.2 1.2 0 0 0-1.7 0L2.4 18.6a1.2 1.2 0 0 0 0 1.7l1.3 1.3a1.2 1.2 0 0 0 1.7 0L21.6 5.4a1.2 1.2 0 0 0 0-1.8"/><path d="m14 7 3 3"/><path d="M5 6v4M19 14v4M10 2v2M7 8H3M21 16h-4M11 3H9"/></svg><span class="lbl">Solve</span></button>
     <button id="reset" title="Reset" aria-label="Reset"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg><span class="lbl">Reset</span></button>
+    <button id="gear" title="Settings" aria-label="Settings" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3"/><path d="M14 2v4M8 10v4M16 18v4"/></svg><span class="lbl">Settings</span></button>
+    <button id="palette" title="Cube colors" aria-label="Cube colors" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.5-.7 1.5-1.5 0-.4-.1-.7-.4-1-.3-.3-.4-.6-.4-1 0-.8.7-1.5 1.5-1.5H16c3.3 0 6-2.7 6-6 0-4.9-4.5-9-10-9z"/></svg><span class="lbl">Colors</span></button>
     <button id="more" title="Moves and history" aria-label="Moves and history" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></button>
   </div>
   <div class="row moves" id="moves" aria-label="Face turns"></div>
@@ -181,7 +213,9 @@ button.main:hover{filter:brightness(1.08);background:var(--accent)}
     cubies.forEach(c => cube.remove(c)); cubies.length = 0;
     for (let x=-1;x<=1;x++) for (let y=-1;y<=1;y++) for (let z=-1;z<=1;z++){
       const c = new THREE.Group(); c.position.set(x,y,z);
-      c.add(new THREE.Mesh(bodyGeo, bodyMat));
+      const bm = new THREE.Mesh(bodyGeo, bodyMat); c.add(bm);
+      c.userData.body = bm;
+      c.userData.plain = FACES.map(f => (f[0][0]*x + f[0][1]*y + f[0][2]*z === 1) ? stickerMats[f[1]] : bodyMat);
       FACES.forEach((f,i) => {
         const n = f[0];
         if (n[0]*x + n[1]*y + n[2]*z !== 1) return;
@@ -290,7 +324,7 @@ button.main:hover{filter:brightness(1.08);background:var(--accent)}
     pivot.quaternion.identity();
     cur.layer.forEach(c => pivot.attach(c));
     cur.t = 0;
-    cur.dur = cur.fast || queue.length > 2 ? 110 : 280;
+    cur.dur = (cur.fast || queue.length > 2 ? 110 : 280) / S.speed;
   }
   function finish(){
     pivot.quaternion.setFromAxisAngle(AXV[cur.k], cur.d * Math.PI/2);
@@ -349,7 +383,7 @@ button.main:hover{filter:brightness(1.08);background:var(--accent)}
     queue.length = 0;
     if (cur){ cur.layer.forEach(c => cube.attach(c)); pivot.quaternion.identity(); cur = null; }
     build(); gen++; auto = false; armed = false; scrEl.textContent = ''; trail.length = 0; history.length = 0;
-    renderHistory(); resetTimer(); statusEl.textContent = '';
+    renderHistory(); resetTimer(); statusEl.textContent = ''; applyLook();
   }
 
   // ---- UI ----
@@ -370,6 +404,131 @@ button.main:hover{filter:brightness(1.08);background:var(--accent)}
   const more = document.getElementById('more'), foot = document.querySelector('footer');
   more.onclick = () => { const o = foot.classList.toggle('open'); more.setAttribute('aria-expanded', String(o)); };
   document.getElementById('hint').onclick = hint;
+
+  // ---- settings: turn feel, scene, mode, body and finish ----
+  const S = {speed:1, ease:'smooth', spin:'off', scene:'gradient', mode:'auto', body:'default', finish:'glossy'};
+  try { Object.assign(S, JSON.parse(localStorage.getItem('rubik-settings') || '{}')); } catch(e){}
+  S.speed = Math.min(3, Math.max(.5, +S.speed || 1));
+  let lastActive = 0, curTheme = null, work = [];
+  function saveS(){ try { localStorage.setItem('rubik-settings', JSON.stringify(S)); } catch(e){} }
+  const FIN = {matte:[.85,0,.15], glossy:[.25,.05,.55], metal:[.3,.7,1.3]};
+  function applyFinish(){
+    const f = FIN[S.finish] || FIN.glossy;
+    Object.values(stickerMats).forEach(x => { x.roughness = f[0]; x.metalness = f[1]; x.envMapIntensity = f[2]; });
+    bodyMat.roughness = Math.min(1, f[0] + .25); bodyMat.metalness = f[1] * .6; bodyMat.envMapIntensity = f[2] * .8;
+  }
+  function applyLook(){
+    if (!curTheme) return;
+    bodyMat.color.setHex(S.body === 'white' ? 0xeeeeee : curTheme.body);
+    const plain = S.body === 'plain';
+    cubies.forEach(c => {
+      c.userData.body.material = plain ? c.userData.plain : bodyMat;
+      c.children.forEach(s => { if (s.userData.n) s.visible = !plain; });
+    });
+  }
+  function applySettings(){
+    document.documentElement.dataset.mode = S.mode;
+    document.body.dataset.scene = S.scene;
+    applyFinish(); applyLook(); saveS();
+  }
+  try { // soft studio reflections so the metallic finish has something to reflect
+    const ec = document.createElement('canvas'); ec.width = 256; ec.height = 128;
+    const g = ec.getContext('2d'), gr = g.createLinearGradient(0,0,0,128);
+    gr.addColorStop(0,'#ffffff'); gr.addColorStop(.5,'#8d96ab'); gr.addColorStop(1,'#1a1e2a');
+    g.fillStyle = gr; g.fillRect(0,0,256,128); g.fillStyle = '#fff'; g.fillRect(24,22,56,30); g.fillRect(150,16,66,26);
+    const et = new THREE.CanvasTexture(ec); et.mapping = THREE.EquirectangularReflectionMapping;
+    const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromEquirectangular(et).texture; pm.dispose();
+  } catch(e){}
+
+  const sets = document.getElementById('settings'), gear = document.getElementById('gear');
+  function group(label, node){
+    const g = document.createElement('div'); g.className = 'grp';
+    const l = document.createElement('span'); l.textContent = label; g.append(l, node); sets.appendChild(g);
+  }
+  function seg(label, key, opts){
+    const box = document.createElement('div'); box.className = 'seg'; box.setAttribute('role', 'radiogroup'); box.setAttribute('aria-label', label);
+    const sync = () => [...box.children].forEach(b => b.setAttribute('aria-checked', String(b.dataset.v === String(S[key]))));
+    opts.forEach(o => {
+      const b = document.createElement('button'); b.dataset.v = o[0]; b.setAttribute('role', 'radio'); b.textContent = o[1];
+      b.onclick = () => { S[key] = o[0]; sync(); applySettings(); }; box.appendChild(b);
+    });
+    sync(); group(label, box);
+  }
+  (function(){
+    const rg = document.createElement('input'); rg.type = 'range'; rg.min = .5; rg.max = 3; rg.step = .1; rg.value = S.speed; rg.setAttribute('aria-label', 'Turn speed');
+    const out = document.createElement('output'); out.textContent = S.speed.toFixed(1) + '\u00d7';
+    rg.oninput = () => { S.speed = +rg.value; out.textContent = S.speed.toFixed(1) + '\u00d7'; saveS(); };
+    const w = document.createElement('div'); w.className = 'sld'; w.append(rg, out); group('Speed', w);
+  })();
+  seg('Easing', 'ease', [['smooth','Smooth'],['snap','Snap']]);
+  seg('Auto-spin', 'spin', [['off','Off'],['on','On']]);
+  seg('Scene', 'scene', [['solid','Solid'],['gradient','Gradient'],['stars','Stars'],['desk','Desk']]);
+  seg('Mode', 'mode', [['auto','Auto'],['light','Light'],['dark','Dark']]);
+  seg('Body', 'body', [['default','Default'],['white','White'],['plain','Stickerless']]);
+  seg('Finish', 'finish', [['matte','Matte'],['glossy','Glossy'],['metal','Metallic']]);
+  function closeSettings(){ sets.classList.remove('show'); gear.setAttribute('aria-expanded', 'false'); }
+  gear.onclick = () => {
+    const o = sets.classList.toggle('show'); gear.setAttribute('aria-expanded', String(o));
+    if (o){ themesEl.classList.remove('show'); document.getElementById('palette').setAttribute('aria-expanded', 'false'); }
+  };
+
+  // ---- custom colors: a picker per face and a saved slot ----
+  const FNAMES = ['Right','Left','Up','Down','Front','Back'];
+  const hex = n => '#' + n.toString(16).padStart(6, '0');
+  function loadMine(){
+    try { const a = JSON.parse(localStorage.getItem('rubik-mine')); if (Array.isArray(a) && a.length === 6) return a; } catch(e){}
+    return [0xd8262c,0xff7a1a,0xf4f4f4,0xffd500,0x1fa84f,0x1d5fd6];
+  }
+  function syncEditor(){ themesEl.querySelectorAll('#editor input').forEach((inp, i) => { inp.value = hex(work[i]); }); }
+  function buildEditor(){
+    const ed = document.createElement('div'); ed.id = 'editor';
+    FNAMES.forEach((nm, i) => {
+      const lb = document.createElement('label'); lb.append(nm);
+      const inp = document.createElement('input'); inp.type = 'color'; inp.setAttribute('aria-label', nm + ' face color');
+      inp.oninput = () => {
+        work[i] = parseInt(inp.value.slice(1), 16);
+        FACES.forEach((f, j) => stickerMats[f[1]].color.setHex(work[j]));
+        themesEl.querySelectorAll('[role=radio]').forEach(b => b.setAttribute('aria-checked', 'false'));
+      };
+      lb.appendChild(inp); ed.appendChild(lb);
+    });
+    const sv = document.createElement('button'); sv.textContent = 'Save as My scheme'; sv.onclick = saveMine;
+    ed.appendChild(sv); themesEl.appendChild(ed);
+  }
+  function saveMine(){
+    const t = THEMES.find(x => x.id === 'mine'); t.c = work.slice();
+    try { localStorage.setItem('rubik-mine', JSON.stringify(t.c)); } catch(e){}
+    themesEl.querySelectorAll('[data-id=mine] i').forEach((el, i) => { el.style.background = hex(t.c[i]); });
+    applyTheme(t);
+  }
+
+  // ---- color themes (face order: R, L, U, D, F, B) ----
+  const THEMES = [
+    {id:'classic', name:'Classic', body:0x14161d, c:[0xd8262c,0xff7a1a,0xf4f4f4,0xffd500,0x1fa84f,0x1d5fd6]},
+    {id:'access', name:'Colorblind', body:0x14161d, c:[0xd55e00,0xcc79a7,0xf5f5f5,0xf0e442,0x009e73,0x0072b2]},
+    {id:'neon', name:'Neon', body:0x05060a, c:[0xff2e63,0xff9f1c,0xe8f1ff,0xf9f871,0x2ee59d,0x3d7bff]},
+    {id:'pastel', name:'Pastel', body:0x2b3048, c:[0xff8fa3,0xffc48a,0xfffaf0,0xfff3a3,0xa8e6b4,0x9ec9ff]},
+    {id:'mine', name:'My scheme', body:0x14161d, c:loadMine()}
+  ];
+  const themesEl = document.getElementById('themes'), pal = document.getElementById('palette');
+  function applyTheme(t){
+    FACES.forEach((f,i) => stickerMats[f[1]].color.setHex(t.c[i]));
+    curTheme = t; work = t.c.slice(); syncEditor(); applyLook();
+    [...themesEl.children].forEach(b => b.setAttribute('aria-checked', String(b.dataset.id === t.id)));
+    try { localStorage.setItem('rubik-theme', t.id); } catch(e){}
+  }
+  THEMES.forEach(t => {
+    const b = document.createElement('button'); b.dataset.id = t.id; b.setAttribute('role', 'radio');
+    const sw = document.createElement('span'); sw.className = 'sw';
+    t.c.forEach(h => { const i = document.createElement('i'); i.style.background = '#' + h.toString(16).padStart(6, '0'); sw.appendChild(i); });
+    const nm = document.createElement('span'); nm.textContent = t.name;
+    b.append(sw, nm); b.onclick = () => applyTheme(t); themesEl.appendChild(b);
+  });
+  pal.onclick = () => { const o = themesEl.classList.toggle('show'); pal.setAttribute('aria-expanded', String(o)); if (o) closeSettings(); };
+  let savedTheme = null; try { savedTheme = localStorage.getItem('rubik-theme'); } catch(e){}
+  buildEditor();
+  applyTheme(THEMES.find(t => t.id === savedTheme) || THEMES[0]);
+  applySettings();
   document.getElementById('solve').onclick = solve;
   document.getElementById('reset').onclick = reset;
   window.addEventListener('keydown', e => {
@@ -445,10 +604,12 @@ button.main:hover{filter:brightness(1.08);background:var(--accent)}
       cur.t += dt / cur.dur;
       if (cur.t >= 1) finish();
       else {
-        const e = cur.t<.5 ? 2*cur.t*cur.t : 1-Math.pow(-2*cur.t+2,2)/2;
+        const t = cur.t, e = S.ease === 'snap' ? 1 + 2.1*Math.pow(t-1,3) + 1.1*Math.pow(t-1,2) : (t<.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2);
         pivot.quaternion.setFromAxisAngle(AXV[cur.k], cur.d * Math.PI/2 * e);
       }
     }
+    if (cur || queue.length || drag || timerOn || S.spin !== 'on') lastActive = performance.now();
+    else if (performance.now() - lastActive > 2500) cube.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(AXV[1], dt * 0.0004));
     if (timerOn) timerEl.textContent = fmt(performance.now() - t0);
     if (spin > 0){ cube.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(AXV[1], dt * 0.006 * spin)); spin = Math.max(0, spin - dt / 1800); }
     renderer.render(scene, camera);
