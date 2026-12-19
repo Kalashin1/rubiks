@@ -38,9 +38,30 @@ header{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;padding:16
 h1{font-size:1.35rem;font-weight:600;margin:0;letter-spacing:-.01em}
 .hint{margin:4px 0 0;color:var(--muted);font-size:.85rem;max-width:30ch;line-height:1.4}
 .stat{text-align:right;font-size:.9rem;color:var(--muted);line-height:1.5}
-.stat b{color:var(--fg);font-size:1.5rem;font-weight:600;display:block}
+.stat b{color:var(--fg);font-size:1.5rem;font-weight:600;display:block;font-variant-numeric:tabular-nums}
 #status{min-height:1.4em}
+#stats{font-size:.8rem;line-height:1.5;font-variant-numeric:tabular-nums}
+#scr{max-width:36ch;font-size:.8rem;color:var(--fg);font-variant-numeric:tabular-nums}
 .ok{color:var(--accent)}
+#history{position:fixed;right:16px;top:calc(env(safe-area-inset-top,0px) + 132px);bottom:calc(env(safe-area-inset-bottom,0px) + 150px);width:200px;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overflow:hidden}
+.hh{padding:12px 14px 8px;border-bottom:1px solid var(--line)}
+.hh b{font-weight:600;font-size:.95rem}
+.legend{display:block;margin-top:4px;color:var(--muted);font-size:.75rem;line-height:1.4}
+#hlist{list-style:none;margin:0;padding:6px;overflow:auto;display:flex;flex-direction:column;gap:2px;flex:1;min-height:0}
+#hlist li{display:flex;justify-content:space-between;align-items:baseline;padding:5px 9px;border-radius:8px;font-variant-numeric:tabular-nums;font-size:.95rem}
+#hlist li .n{color:var(--muted);font-size:.8rem}
+#hlist li.latest{background:var(--line)}
+#hlist li.sep{justify-content:center;color:var(--accent);font-size:.8rem;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);border-radius:0;margin:4px 0}
+#hlist li.empty{display:block;color:var(--muted);font-size:.85rem;line-height:1.4}
+@media (max-width:760px){
+  #history{position:static;width:100%;max-width:560px;flex-direction:row;align-items:center}
+  .hh{border-bottom:0;border-right:1px solid var(--line);padding:8px 12px;flex:none}
+  .legend{display:none}
+  #hlist{flex-direction:row;align-items:center;overflow-x:auto;overflow-y:hidden;padding:6px}
+  #hlist li{flex:none;gap:8px;border:1px solid var(--line)}
+  #hlist li.sep{border-top:0;border-bottom:0;border-left:1px dashed var(--line);border-right:1px dashed var(--line);margin:0 4px}
+  #hlist li.empty{white-space:nowrap;border:0}
+}
 footer{position:fixed;bottom:env(safe-area-inset-bottom,0px);left:0;right:0;padding:14px 16px;
   display:flex;flex-direction:column;align-items:center;gap:10px}
 .row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:8px;background:var(--panel);
@@ -54,6 +75,28 @@ button.main{background:var(--accent);color:var(--accent-fg);border-color:transpa
 button.main:hover{filter:brightness(1.08);background:var(--accent)}
 .moves button{min-width:38px;padding:7px 8px}
 @media (max-width:480px){h1{font-size:1.15rem}.moves button{min-width:34px;padding:7px 5px}}
+.ic{display:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#more{display:none}
+@media (max-width:760px){
+  header{padding:12px 14px}
+  .more-hint{display:none}
+  .hint{max-width:none;font-size:.8rem}
+  #scr{max-width:26ch;font-size:.7rem;line-height:1.35}
+  .stat b{font-size:1.3rem}
+  footer{padding:10px 12px;gap:8px}
+  footer .row{padding:6px;gap:4px}
+  .row:not(.moves){width:100%;max-width:420px;box-sizing:border-box}
+  .row:not(.moves) button{flex:1;min-width:0;height:42px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+  .ic{display:block}
+  .lbl{display:none}
+  #more{display:inline-flex}
+  #more[aria-expanded="true"]{background:var(--line)}
+  footer:not(.open) #history,footer:not(.open) .moves{display:none}
+  #history{order:-2}
+  .moves{order:-1}
+  footer.open .moves{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:1fr;gap:6px;width:100%;max-width:560px;box-sizing:border-box}
+  footer .moves button{min-width:0;padding:10px 0}
+}
 </style>
 </head>
 <body>
@@ -61,15 +104,24 @@ button.main:hover{filter:brightness(1.08);background:var(--accent)}
 <header>
   <div>
     <h1>Rubik’s Cube</h1>
-    <p class="hint">Drag a face to turn it. Drag the background to look around.</p>
+    <p class="hint">Drag a face to turn it.<span class="more-hint"> Drag the background to look around.</span></p>
+    <p class="hint" id="scr"></p>
   </div>
-  <div class="stat"><b id="count">0</b>moves<div id="status"></div></div>
+  <div class="stat"><b id="timer">0:00.00</b><span id="count">0</span> moves<div id="status"></div><div id="stats"></div></div>
 </header>
 <footer>
+  <section id="history" aria-label="Move history">
+    <div class="hh"><b>History</b><span class="legend">Newest first. U up, D down, L left, R right, F front, B back; ′ is counterclockwise. M, E and S are the middle slices.</span></div>
+    <ol id="hlist" aria-live="polite"></ol>
+  </section>
   <div class="row">
-    <button class="main" id="scramble">Scramble</button>
-    <button id="solve">Solve</button>
-    <button id="reset">Reset</button>
+    <button class="main" id="scramble" title="Scramble" aria-label="Scramble"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></svg><span class="lbl">Scramble</span></button>
+    <button id="daily" title="Daily scramble (same for everyone today)" aria-label="Daily scramble"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span class="lbl">Daily</span></button>
+    <button id="undo" title="Undo the last move (Backspace)" aria-label="Undo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg><span class="lbl">Undo</span></button>
+    <button id="hint" title="Show the next solving move" aria-label="Hint"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg><span class="lbl">Hint</span></button>
+    <button id="solve" title="Solve" aria-label="Solve"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.6 3.6-1.3-1.3a1.2 1.2 0 0 0-1.7 0L2.4 18.6a1.2 1.2 0 0 0 0 1.7l1.3 1.3a1.2 1.2 0 0 0 1.7 0L21.6 5.4a1.2 1.2 0 0 0 0-1.8"/><path d="m14 7 3 3"/><path d="M5 6v4M19 14v4M10 2v2M7 8H3M21 16h-4M11 3H9"/></svg><span class="lbl">Solve</span></button>
+    <button id="reset" title="Reset" aria-label="Reset"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg><span class="lbl">Reset</span></button>
+    <button id="more" title="Moves and history" aria-label="Moves and history" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></button>
   </div>
   <div class="row moves" id="moves" aria-label="Face turns"></div>
 </footer>
@@ -145,10 +197,93 @@ button.main:hover{filter:brightness(1.08);background:var(--accent)}
 
   // ---- moves ----
   const MV = {U:[1,1,-1], D:[1,-1,1], L:[0,-1,1], R:[0,1,-1], F:[2,1,-1], B:[2,-1,1]};
-  const queue = []; let cur = null, history = [], moveCount = 0;
-  const countEl = document.getElementById('count'), statusEl = document.getElementById('status');
+  const queue = []; let cur = null, gen = 0, auto = false;
+  const trail = [];    // every applied move since the last reset (except solve moves): what Solve undoes
+  const history = [];  // the visible stack: the newest entry is last
+  const countEl = document.getElementById('count'), statusEl = document.getElementById('status'),
+        timerEl = document.getElementById('timer'), hlistEl = document.getElementById('hlist'),
+        scrEl = document.getElementById('scr'), statsEl = document.getElementById('stats');
 
-  function enqueue(m){ queue.push(m); }
+  // ---- timer: starts on your first turn, stops when the cube is solved ----
+  let timerOn = false, t0 = 0, armed = false, times = [], spin = 0;
+  function fmt(ms){
+    const c = Math.floor(ms/10), cs = c % 100, s = Math.floor(c/100) % 60, mi = Math.floor(c/6000);
+    return mi + ':' + String(s).padStart(2,'0') + '.' + String(cs).padStart(2,'0');
+  }
+  function startTimer(){ t0 = performance.now(); timerOn = true; }
+  function stopTimer(){ timerEl.textContent = fmt(performance.now() - t0); timerOn = false; }
+  function resetTimer(){ timerOn = false; timerEl.textContent = fmt(0); }
+
+  // ---- history stack ----
+  const MID = ['M','E','S'], MIDD = [1,1,-1];
+  function notate(m){
+    if (m.l === 0) return MID[m.k] + (m.d === MIDD[m.k] ? '' : '′');
+    const name = Object.keys(MV).find(n => MV[n][0] === m.k && MV[n][1] === m.l);
+    return name + (m.d === MV[name][2] ? '' : '′');
+  }
+  function pushTrail(m){
+    const top = trail[trail.length-1];
+    if (top && top.k === m.k && top.l === m.l && top.d === -m.d) trail.pop();
+    else trail.push({k:m.k, l:m.l, d:m.d});
+  }
+  function pushHistory(m){ history.push({text:notate(m), k:m.k, l:m.l, d:m.d, solve:m.src === 'solve'}); renderHistory(); }
+
+  // ---- solve stats (kept in this browser), undo, hint, daily scramble ----
+  function renderStats(){
+    if (!times.length){ statsEl.textContent = ''; return; }
+    let s = 'Best ' + fmt(Math.min(...times));
+    if (times.length >= 5){ const l = times.slice(-5).sort((a,b) => a-b); s += ', Ao5 ' + fmt((l[1]+l[2]+l[3])/3); }
+    statsEl.textContent = s;
+  }
+  function recordTime(ms){
+    if (!armed) return; armed = false; spin = 1;
+    times.push(ms); times = times.slice(-50);
+    try { localStorage.setItem('rubik-times', JSON.stringify(times)); } catch(e){}
+    renderStats();
+  }
+  function undo(){
+    const top = history[history.length-1];
+    if (auto || cur || queue.length || !top || top.sep || top.solve) return;
+    enqueue({k:top.k, l:top.l, d:-top.d, src:'undo', fast:true});
+  }
+  function hint(){
+    if (auto || cur || queue.length) return;
+    const t = trail[trail.length-1];
+    if (t) armed = false;
+    statusEl.textContent = t ? 'Next move: ' + notate({k:t.k, l:t.l, d:-t.d}) : 'Nothing to solve';
+  }
+  function dailyRand(){
+    const d = new Date(); let s = d.getUTCFullYear()*10000 + (d.getUTCMonth()+1)*100 + d.getUTCDate();
+    return function(){ s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+  function renderHistory(){
+    hlistEl.textContent = '';
+    if (!history.length){
+      const li = document.createElement('li'); li.className = 'empty';
+      li.textContent = 'Moves you make appear here.'; hlistEl.appendChild(li);
+      countEl.textContent = 0; return;
+    }
+    let n = 0;
+    const nodes = history.map(h => {
+      const li = document.createElement('li');
+      if (h.sep){ li.className = 'sep'; li.textContent = h.sep; return li; }
+      n++;
+      const a = document.createElement('span'); a.textContent = h.text;
+      const b = document.createElement('span'); b.className = 'n'; b.textContent = n;
+      li.append(a, b); return li;
+    });
+    countEl.textContent = n;
+    nodes.reverse();
+    if (nodes[0].className !== 'sep') nodes[0].classList.add('latest');
+    nodes.forEach(li => hlistEl.appendChild(li));
+    hlistEl.scrollTop = 0; hlistEl.scrollLeft = 0;
+  }
+
+  function enqueue(m){
+    m.gen = gen;
+    if (m.src === 'user' && !timerOn) startTimer();
+    queue.push(m);
+  }
   function startNext(){
     cur = queue.shift(); if (!cur) return;
     cur.layer = cubies.filter(c => Math.round(c.position.getComponent(cur.k)) === cur.l);
@@ -162,9 +297,12 @@ button.main:hover{filter:brightness(1.08);background:var(--accent)}
     pivot.updateMatrixWorld(true);
     cur.layer.forEach(c => { cube.attach(c); c.position.set(Math.round(c.position.x), Math.round(c.position.y), Math.round(c.position.z)); });
     pivot.quaternion.identity();
-    if (cur.rec){ history.push(cur); moveCount++; countEl.textContent = moveCount; }
+    const m = cur;
+    if (m.src === 'solve') trail.pop(); else pushTrail(m);
+    if (m.src === 'undo'){ if (m.gen === gen){ history.pop(); renderHistory(); } }
+    else if (m.src !== 'scramble' && m.gen === gen) pushHistory(m);
     cur = null;
-    if (!queue.length) checkSolved();
+    if (!queue.length){ auto = false; checkSolved(); }
   }
   function checkSolved(){
     const seen = {}; let ok = true;
@@ -174,33 +312,44 @@ button.main:hover{filter:brightness(1.08);background:var(--accent)}
       const k = Math.round(n.x)+','+Math.round(n.y)+','+Math.round(n.z);
       if (seen[k] === undefined) seen[k] = s.userData.c; else if (seen[k] !== s.userData.c) ok = false;
     }));
-    statusEl.innerHTML = ok && moveCount > 0 ? '<span class="ok">Solved</span>' : '';
+    if (ok && timerOn){ const ms = performance.now() - t0; stopTimer(); recordTime(ms); }
+    statusEl.innerHTML = ok && history.length ? '<span class="ok">Solved</span>' : '';
   }
 
   function turn(name, prime){
     const m = MV[name];
-    enqueue({k:m[0], l:m[1], d: prime ? -m[2] : m[2], rec:true});
+    if (auto) return;
+    enqueue({k:m[0], l:m[1], d: prime ? -m[2] : m[2], src:'user'});
   }
-  function scramble(){
-    let last = '';
+  function scramble(rand, daily){
+    rand = rand || Math.random;
+    if (auto) return;
+    queue.length = 0; gen++; auto = true; armed = true;
+    history.length = 0; renderHistory(); resetTimer();
+    let last = ''; const parts = [];
     for (let i=0;i<22;i++){
-      let name; do { name = 'UDLRFB'[Math.floor(Math.random()*6)]; } while (name === last);
-      last = name; const m = MV[name];
-      enqueue({k:m[0], l:m[1], d: Math.random()<.5 ? m[2] : -m[2], rec:true, fast:true});
+      let name; do { name = 'UDLRFB'[Math.floor(rand()*6)]; } while (name === last);
+      last = name; const m = MV[name], dd = rand() < .5 ? m[2] : -m[2];
+      parts.push(name + (dd === m[2] ? '' : '\u2032'));
+      scrEl.textContent = (daily ? 'Daily scramble: ' : 'Scramble: ') + parts.join(' ');
+      enqueue({k:m[0], l:m[1], d: dd, src:'scramble', fast:true});
     }
     statusEl.textContent = '';
   }
   function solve(){
     if (queue.length || cur) return;
-    const h = history.slice().reverse(); history = []; moveCount = 0; countEl.textContent = 0;
-    h.forEach(m => enqueue({k:m.k, l:m.l, d:-m.d, rec:false, fast:true}));
+    resetTimer(); gen++; armed = false;
+    const h = trail.slice().reverse();
+    if (h.length){ history.push({sep:'Solution'}); renderHistory(); auto = true; }
+    h.forEach(m => enqueue({k:m.k, l:m.l, d:-m.d, src:'solve', fast:true}));
     statusEl.innerHTML = '<span class="ok">Solving…</span>';
     if (!h.length) statusEl.textContent = '';
   }
   function reset(){
     queue.length = 0;
     if (cur){ cur.layer.forEach(c => cube.attach(c)); pivot.quaternion.identity(); cur = null; }
-    build(); history = []; moveCount = 0; countEl.textContent = 0; statusEl.textContent = '';
+    build(); gen++; auto = false; armed = false; scrEl.textContent = ''; trail.length = 0; history.length = 0;
+    renderHistory(); resetTimer(); statusEl.textContent = '';
   }
 
   // ---- UI ----
@@ -212,12 +361,21 @@ button.main:hover{filter:brightness(1.08);background:var(--accent)}
       b.onclick = () => turn(n, p); movesEl.appendChild(b);
     });
   });
-  document.getElementById('scramble').onclick = scramble;
+  renderHistory();
+  try { times = JSON.parse(localStorage.getItem('rubik-times') || '[]'); if (!Array.isArray(times)) times = []; } catch(e){ times = []; }
+  renderStats();
+  document.getElementById('scramble').onclick = () => scramble();
+  document.getElementById('daily').onclick = () => scramble(dailyRand(), true);
+  document.getElementById('undo').onclick = undo;
+  const more = document.getElementById('more'), foot = document.querySelector('footer');
+  more.onclick = () => { const o = foot.classList.toggle('open'); more.setAttribute('aria-expanded', String(o)); };
+  document.getElementById('hint').onclick = hint;
   document.getElementById('solve').onclick = solve;
   document.getElementById('reset').onclick = reset;
   window.addEventListener('keydown', e => {
     const n = e.key.toUpperCase();
     if (MV[n] && !e.ctrlKey && !e.metaKey) turn(n, e.shiftKey);
+    else if (e.key === 'Backspace') undo();
   });
 
   // ---- pointer: turn a layer by dragging a face, orbit by dragging the background ----
@@ -253,13 +411,13 @@ button.main:hover{filter:brightness(1.08);background:var(--accent)}
     }
     const a = hit.n.clone().cross(bt);
     const k = [Math.abs(a.x), Math.abs(a.y), Math.abs(a.z)].indexOf(1);
-    enqueue({k, l:Math.round(c.position.getComponent(k)), d:a.getComponent(k), rec:true});
+    enqueue({k, l:Math.round(c.position.getComponent(k)), d:a.getComponent(k), src:'user'});
   }
 
   let drag = null;
   cv.addEventListener('pointerdown', e => {
     cv.setPointerCapture(e.pointerId);
-    const hit = cur ? null : pick(e);
+    const hit = cur || auto ? null : pick(e);
     drag = {sx:e.clientX, sy:e.clientY, lx:e.clientX, ly:e.clientY, hit, done:false};
   });
   cv.addEventListener('pointermove', e => {
@@ -291,6 +449,8 @@ button.main:hover{filter:brightness(1.08);background:var(--accent)}
         pivot.quaternion.setFromAxisAngle(AXV[cur.k], cur.d * Math.PI/2 * e);
       }
     }
+    if (timerOn) timerEl.textContent = fmt(performance.now() - t0);
+    if (spin > 0){ cube.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(AXV[1], dt * 0.006 * spin)); spin = Math.max(0, spin - dt / 1800); }
     renderer.render(scene, camera);
     requestAnimationFrame(frame);
   }
